@@ -1,0 +1,39 @@
+const express = require("express");
+
+function startServer() {
+    const app = express();
+    const port = 3551; // I don't wanna recompile my redirect with a new port
+    
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
+    
+    app.use(require("./routers/website"));
+    app.use("/account", require("./routers/account"));
+    app.use("/waitingroom", require("./routers/waitingroom"));
+    app.use("/fortnite", require("./routers/fortnite"));
+    app.use("/lightswitch", require("./routers/lightswitch"));
+    app.use("/eulatracking", require("./routers/eulatracking"));
+    app.use("/content", require("./routers/content"));
+    app.use("/datarouter", require("./routers/datarouter"));
+    app.use("/friends", require("./routers/friends"));
+
+    app.use((req, res, next) => {
+        console.log(`[${req.method}] ${req.path}`);
+    });
+    
+    app.listen(port, () => {
+        console.log(`Xenon app listening on port ${port}`);
+    });
+}
+
+function addCoolStuffs() {
+    // https://stackoverflow.com/questions/563406/how-to-add-days-to-date
+    Date.prototype.addDays = function(days) {
+        const date = new Date(this.valueOf());
+        date.setDate(date.getDate() + days);
+        return date;
+    }
+}
+
+addCoolStuffs();
+startServer();
