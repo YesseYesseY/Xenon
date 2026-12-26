@@ -29,6 +29,39 @@ router.get("/api/pages/fortnite-game", (req, res) => {
                     "body": "100 Player PvP Battle Royale.\n\nPvE progress does not affect Battle Royale."
                 }
             }
+        },
+
+        // Found from /Script/FortniteUI.CMSContext:GetLatestNews
+        "battleRoyaleNews": {
+            "news": {
+                "messages": [
+                    {
+                        "title": "News Title!",
+                        "body": "This is a News Message!",
+                        "image": "http://127.0.0.1:3551/images/yes_256.png"
+                    }
+                ],
+                "region_messages": [
+                    {
+                        "region": "NA",
+                        "message": {
+                            "title": "Region News Title!",
+                            "body": "This is a News Message that can only be seen in region NA!",
+                            "image": "http://127.0.0.1:3551/images/yes_256.png"
+                        }
+                    }
+                ],
+                "platform_messages": [
+                    {
+                        "platform": "Windows",
+                        "message": {
+                            "title": "Platform News Title!",
+                            "body": "This is a News Message that can only be seen on platform Windows!",
+                            "image": "http://127.0.0.1:3551/images/yes_256.png"
+                        }
+                    }
+                ]
+            }
         }
     });
 });

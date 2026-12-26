@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 
 function startServer() {
     const app = express();
@@ -16,6 +17,10 @@ function startServer() {
     app.use("/content", require("./routers/content"));
     app.use("/datarouter", require("./routers/datarouter"));
     app.use("/friends", require("./routers/friends"));
+    
+    app.get("/images/:name", (req, res) => {
+        res.sendFile(path.resolve(`./images/${req.params.name}`));
+    });
 
     app.use((req, res, next) => {
         console.log(`[${req.method}] ${req.path}`);
