@@ -1,4 +1,18 @@
 {
+    "gameSelect": {
+        "stw": {
+            "custom": false,
+            "title": "Custom STW Title!",
+            "body": "Custom STW Body!",
+            "sale": true
+        },
+        "br": {
+            "custom": false,
+            "title": "Custom BR Title!",
+            "body": "Custom BR Body!",
+            "sale": true
+        }
+    },
     "news": {
         "global": [
             {
@@ -9,9 +23,9 @@
         ],
         "region": [
             {
-                "region": "NA",
+                "region": "NAE",
                 "title": "Region News Title!",
-                "body": "This is a News Message that can only be seen in region NA!",
+                "body": "This is a News Message that can only be seen in region NAE!",
                 "image": "http://127.0.0.1:3551/images/yes_256.png"
             }
         ],
@@ -28,5 +42,28 @@
         "enabled": false,
         "title": "Login Message Title!",
         "body": "Login Message Body!"
+    },
+    "emergencyNotice": {
+        "enabled": false,
+        "global": [
+            {
+                "title": "Emergency Notice Title!",
+                "body": "Emergency Notice Body!"
+            }
+        ],
+        "region": [
+            {
+                "region": "NAE",
+                "title": "Region Emergency Notice Title!",
+                "body": "Region Emergency Notice Body!"
+            }
+        ],
+        "platform": [
+            {
+                "platform": "Windows",
+                "title": "Platform Emergency Notice Title!",
+                "body": "Platform Emergency Notice Body!"
+            }
+        ]
     }
 }
