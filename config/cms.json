@@ -1,0 +1,32 @@
+{
+    "news": {
+        "global": [
+            {
+                "title": "News Title!",
+                "body": "This is a News Message!",
+                "image": "http://127.0.0.1:3551/images/yes_256.png"
+            }
+        ],
+        "region": [
+            {
+                "region": "NA",
+                "title": "Region News Title!",
+                "body": "This is a News Message that can only be seen in region NA!",
+                "image": "http://127.0.0.1:3551/images/yes_256.png"
+            }
+        ],
+        "platform": [
+            {
+                "platform": "Windows",
+                "title": "Platform News Title!",
+                "body": "This is a News Message that can only be seen on platform Windows!",
+                "image": "http://127.0.0.1:3551/images/yes_256.png"
+            }
+        ]
+    },
+    "loginMessage": {
+        "enabled": false,
+        "title": "Login Message Title!",
+        "body": "Login Message Body!"
+    }
+}

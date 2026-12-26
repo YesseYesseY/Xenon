@@ -1,15 +1,17 @@
 const express = require("express");
 const path = require("path");
 const account_manager = require("../accounts/account_manager");
+const cms_config = require("../../config/cms.json");
 
 const router = express.Router();
 
 // ReadFromURL?
 router.get("/api/pages/fortnite-game", (req, res) => {
-    res.json({
+
+    const ret = {
         "lastModified": new Date().toISOString(),
         // "_images_": []
-
+        
         // Found from /Script/FortniteUI.FortSubGameSelectBase:GetShortDescription
         // Season 2 text from https://youtu.be/VHi46UzqH4E?t=62
         // Notes:
@@ -30,40 +32,58 @@ router.get("/api/pages/fortnite-game", (req, res) => {
                 }
             }
         },
-
+        
         // Found from /Script/FortniteUI.CMSContext:GetLatestNews
         "battleRoyaleNews": {
             "news": {
-                "messages": [
-                    {
-                        "title": "News Title!",
-                        "body": "This is a News Message!",
-                        "image": "http://127.0.0.1:3551/images/yes_256.png"
-                    }
-                ],
-                "region_messages": [
-                    {
-                        "region": "NA",
-                        "message": {
-                            "title": "Region News Title!",
-                            "body": "This is a News Message that can only be seen in region NA!",
-                            "image": "http://127.0.0.1:3551/images/yes_256.png"
-                        }
-                    }
-                ],
-                "platform_messages": [
-                    {
-                        "platform": "Windows",
-                        "message": {
-                            "title": "Platform News Title!",
-                            "body": "This is a News Message that can only be seen on platform Windows!",
-                            "image": "http://127.0.0.1:3551/images/yes_256.png"
-                        }
-                    }
-                ]
+                "messages": [],
+                "region_messages": [],
+                "platform_messages": []
             }
-        }
+        },
+    };
+    
+    // News
+    cms_config.news.global.forEach(thing => {
+        ret.battleRoyaleNews.news.messages.push(thing);
     });
+
+    cms_config.news.region.forEach(thing => {
+        ret.battleRoyaleNews.news.region_messages.push({
+            "region": thing.region,
+            "message": {
+                "title": thing.title,
+                "body": thing.body,
+                "image": thing.image,
+            }
+        });
+    });
+
+    cms_config.news.platform.forEach(thing => {
+        ret.battleRoyaleNews.news.platform_messages.push({
+            "platform": thing.platform,
+            "message": {
+                "title": thing.title,
+                "body": thing.body,
+                "image": thing.image,
+            }
+        });
+    });
+
+    // Idk why you'd want this, I hate it.
+    // Found by searching for MOTD strings on 4.1 because 2.3 had nothing
+    if (cms_config.loginMessage.enabled) {
+        ret.loginMessage = {
+            "loginmessage": {
+                "message": {
+                    "title": cms_config.loginMessage.title,
+                    "body": cms_config.loginMessage.body,
+                }
+            }
+        };
+    }
+
+    res.json(ret);
 });
 
 module.exports = router;
