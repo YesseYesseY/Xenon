@@ -108,8 +108,70 @@ router.get("/api/game/v2/twitch/:accountId", (req, res) => {
     res.json([]);
 });
 
+// This returns /Script/GameSubCatalog.CatalogDownload
+// Based on searching for the string L"No RealMoney offers found (%d total offers)"
+// and the same function calling FJsonObjectConverter::JsonAttributesToUStruct on that struct.
+// I still need to look more into it.
 router.get("/api/storefront/v2/catalog", (req, res) => {
     res.json({});
+    /*
+    res.json({
+        "RefreshIntervalHrs": 24,
+        "DailyPurchaseHrs": 24,
+        "Expiration": new Date().addDays(1).toISOString(),
+        "Storefronts": [
+            {
+                "Name": "StorefrontName",
+                "CatalogEntries": [
+                    {
+                        "OfferId": "OfferId",
+                        "DevName": "UwU",
+                        "MetaInfo": [], // ???
+                        "OfferType": 0, // I hope this is how they store enums
+                        "Prices": [
+                            {
+                                "CurrencyType": 1,
+                                "CurrencySubType": "",
+                                "RegularPrice": 69420,
+                                "FinalPrice": 69420,
+                                "PriceTextOverride": "",
+                                "SaleType": 0,
+                                "SaleExpiration": new Date(0).toISOString()
+                            }
+                        ],
+                        "DynamicBundleInfo": {
+                            "BasePrice": 69420,
+                            "CurrencyType": 1,
+                            "CurrencySubType": "",
+                            "DisplayType": 0,
+                            "BundleItems": []
+                        },
+                        "DailyLimit": 100,
+                        "WeeklyLimit": 200,
+                        "MonthlyLimit": 300,
+                        "Categories": [],
+                        "CatalogGroup": "CatalogGroup",
+                        "CatalogGroupPriority": 999,
+                        "SortPriority": 999,
+                        "Title": "Title",
+                        "ShortDescription": "ShortDescription",
+                        "Description": "Description",
+                        "AppStoreId": [],
+                        "MetaAssetInfo": {
+
+                        },
+                        "DisplayAssetPath": "",
+                        "ItemGrants": [
+
+                        ],
+                        "Requirements": [],
+                        "DenyItemTemplateIds": []
+                    }
+                ]
+            }
+        ]
+    });
+    */
 });
 
 module.exports = router;
