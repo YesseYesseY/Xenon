@@ -1,0 +1,27 @@
+{
+    "seasonSpecific": {
+        "2": {
+            "events": [
+                "EventFlag.LobbyWinterDecor",
+                "EventFlag.WinterBattleBus",
+                "EventFlag.BR.CandyCaneGuns",
+                "EventFlag.SupplyDropGift"
+            ]
+        },
+        "4": {
+            "events": [
+                "EventFlag.LobbySeason4"
+            ]
+        }
+    },
+    "buildSpecific": {
+        "3847564": {
+            "events": [
+                "EventFlag.LobbyWinterDecor",
+                "EventFlag.WinterBattleBus",
+                "EventFlag.BR.CandyCaneGuns",
+                "EventFlag.SupplyDropGift"
+            ]
+        }
+    }
+}

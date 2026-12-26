@@ -7,6 +7,29 @@ function startServer() {
     
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
+
+    const buildRegex = /\+\+Fortnite\+Release-([a-zA-Z0-9.]+)-CL-([0-9]+)/;
+
+    app.use((req, res, next) => {
+        const userAgent = req.headers["user-agent"];
+        if (userAgent === undefined) {
+            return next();
+        }
+
+        const yes =  userAgent.match(buildRegex);
+        
+        if (yes !== null && yes.length == 3) {
+            req.fortBuild = {
+                "raw": yes[0],
+                "version": yes[1],
+                "cl": yes[2]
+            };
+        }
+
+        // console.log(req.fortBuild);
+
+        next();
+    });
     
     app.use(require("./routers/website"));
     app.use("/account", require("./routers/account"));

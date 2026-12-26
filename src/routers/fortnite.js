@@ -1,7 +1,8 @@
 const express = require("express");
 const path = require("path");
 const account_manager = require("../accounts/account_manager");
-const { route } = require("./website");
+const builds_data = require("../../config/builds.json");
+const store_data = require("../../config/store.json");
 
 const router = express.Router();
 
@@ -94,6 +95,36 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
     const farInThePast = new Date(0).toISOString();
     const now = new Date().toISOString();
 
+    const events = [];
+    
+    if (req.fortBuild !== undefined) {
+        let version = req.fortBuild.version;
+        let season = undefined;
+        if (version === "Cert") {
+            version = req.fortBuild.cl;
+        } else {
+            season = Math.floor(version);
+        }
+
+        if (builds_data.buildSpecific[version] !== undefined) {
+            builds_data.buildSpecific[version].events.forEach(e => {
+                events.push({
+                    "EventType": e,
+                    "ActiveUntil": farInTheFuture
+                });
+            });
+        }
+
+        if (builds_data.seasonSpecific[season] !== undefined) {
+            builds_data.seasonSpecific[season].events.forEach(e => {
+                events.push({
+                    "EventType": e,
+                    "ActiveUntil": farInTheFuture
+                });
+            });
+        }
+    }
+
     // Channels:
     //  - client-events
     //  - client-matchmaking    
@@ -108,12 +139,7 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
                 "States": [
                     {
                         "ValidFrom": farInThePast,
-                        "ActiveEvents": [
-                            // {
-                            //     "EventType": "EventFlag.LobbyWinterDecor",
-                            //     "ActiveUntil": farInTheFuture
-                            // }
-                        ],
+                        "ActiveEvents": events,
                         "State": {} // ???
                     }
                 ],
@@ -123,12 +149,7 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
                 "States": [
                     {
                         "ValidFrom": farInThePast,
-                        "ActiveEvents": [
-                            // {
-                            //     "EventType": "EventFlag.BR.Allow50v50",
-                            //     "ActiveUntil": farInTheFuture
-                            // }
-                        ],
+                        "ActiveEvents": [],
                         "State": {} // ???
                     }
                 ],
@@ -145,67 +166,135 @@ router.get("/api/game/v2/twitch/:accountId", (req, res) => {
 // This returns /Script/GameSubCatalog.CatalogDownload
 // Based on searching for the string L"No RealMoney offers found (%d total offers)"
 // and the same function calling FJsonObjectConverter::JsonAttributesToUStruct on that struct.
-// I still need to look more into it.
+
+// From /Game/Athena/UI/Frontend/AthenaDirectAcquisitionScreen.AthenaDirectAcquisitionScreen_C
+// StorefrontNames:
+//  - BRWeeklyStorefront
+//  - BRDailyStorefront
+
+// Works on all builds except 2.3 :D
 router.get("/api/storefront/v2/catalog", (req, res) => {
-    res.json({});
-    /*
+    const dailyItems = [];
+    store_data.daily.forEach(i => {
+        dailyItems.push({
+            "OfferId": "OfferId",
+            "DevName": "UwU",
+            "MetaInfo": [], // ???
+            "OfferType": 0, // I hope this is how they store enums
+            "Prices": [
+                {
+                    "CurrencyType": 1,
+                    "CurrencySubType": "",
+                    "RegularPrice": i.price,
+                    "FinalPrice": i.price,
+                    "PriceTextOverride": "",
+                    "SaleType": 0,
+                    "SaleExpiration": new Date(0).toISOString()
+                }
+            ],
+            "DynamicBundleInfo": {
+                "BasePrice": i.price,
+                "CurrencyType": 1,
+                "CurrencySubType": "",
+                "DisplayType": 0,
+                "BundleItems": []
+            },
+            "DailyLimit": 100,
+            "WeeklyLimit": 200,
+            "MonthlyLimit": 300,
+            "Categories": [],
+            "CatalogGroup": "",
+            "CatalogGroupPriority": 0,
+            "SortPriority": 0,
+            "Title": "",
+            "ShortDescription": "",
+            "Description": "",
+            "AppStoreId": [],
+            "MetaAssetInfo": {
+                "StructName": "",
+                "Payload": {}
+            },
+            "DisplayAssetPath": "",
+            "ItemGrants": [
+                {
+                    "TemplateId": i.item,
+                    "Quantity": i.quantity,
+                    "Attributes": {}
+                }
+            ],
+            "Requirements": [],
+            "DenyItemTemplateIds": []
+        });
+    });
+
+    const weeklyItems = [];
+    store_data.weekly.forEach(i => {
+        weeklyItems.push({
+            "OfferId": "OfferId",
+            "DevName": "UwU",
+            "MetaInfo": [], // ???
+            "OfferType": 0, // I hope this is how they store enums
+            "Prices": [
+                {
+                    "CurrencyType": 1,
+                    "CurrencySubType": "",
+                    "RegularPrice": i.price,
+                    "FinalPrice": i.price,
+                    "PriceTextOverride": "",
+                    "SaleType": 0,
+                    "SaleExpiration": new Date(0).toISOString()
+                }
+            ],
+            "DynamicBundleInfo": {
+                "BasePrice": i.price,
+                "CurrencyType": 1,
+                "CurrencySubType": "",
+                "DisplayType": 0,
+                "BundleItems": []
+            },
+            "DailyLimit": 100,
+            "WeeklyLimit": 200,
+            "MonthlyLimit": 300,
+            "Categories": [],
+            "CatalogGroup": "",
+            "CatalogGroupPriority": 0,
+            "SortPriority": 0,
+            "Title": "",
+            "ShortDescription": "",
+            "Description": "",
+            "AppStoreId": [],
+            "MetaAssetInfo": {
+                "StructName": "",
+                "Payload": {}
+            },
+            "DisplayAssetPath": "",
+            "ItemGrants": [
+                {
+                    "TemplateId": i.item,
+                    "Quantity": i.quantity,
+                    "Attributes": {}
+                }
+            ],
+            "Requirements": [],
+            "DenyItemTemplateIds": []
+        });
+    });
+
     res.json({
         "RefreshIntervalHrs": 24,
         "DailyPurchaseHrs": 24,
         "Expiration": new Date().addDays(1).toISOString(),
         "Storefronts": [
             {
-                "Name": "StorefrontName",
-                "CatalogEntries": [
-                    {
-                        "OfferId": "OfferId",
-                        "DevName": "UwU",
-                        "MetaInfo": [], // ???
-                        "OfferType": 0, // I hope this is how they store enums
-                        "Prices": [
-                            {
-                                "CurrencyType": 1,
-                                "CurrencySubType": "",
-                                "RegularPrice": 69420,
-                                "FinalPrice": 69420,
-                                "PriceTextOverride": "",
-                                "SaleType": 0,
-                                "SaleExpiration": new Date(0).toISOString()
-                            }
-                        ],
-                        "DynamicBundleInfo": {
-                            "BasePrice": 69420,
-                            "CurrencyType": 1,
-                            "CurrencySubType": "",
-                            "DisplayType": 0,
-                            "BundleItems": []
-                        },
-                        "DailyLimit": 100,
-                        "WeeklyLimit": 200,
-                        "MonthlyLimit": 300,
-                        "Categories": [],
-                        "CatalogGroup": "CatalogGroup",
-                        "CatalogGroupPriority": 999,
-                        "SortPriority": 999,
-                        "Title": "Title",
-                        "ShortDescription": "ShortDescription",
-                        "Description": "Description",
-                        "AppStoreId": [],
-                        "MetaAssetInfo": {
-
-                        },
-                        "DisplayAssetPath": "",
-                        "ItemGrants": [
-
-                        ],
-                        "Requirements": [],
-                        "DenyItemTemplateIds": []
-                    }
-                ]
+                "Name": "BRDailyStorefront",
+                "CatalogEntries": dailyItems
+            },
+            {
+                "Name": "BRWeeklyStorefront",
+                "CatalogEntries": weeklyItems
             }
         ]
     });
-    */
 });
 
 module.exports = router;

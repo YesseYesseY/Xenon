@@ -23,8 +23,10 @@ router.post("/api/oauth/token", (req, res) => {
         const password = req.body.password || "";
 
         const account = account_manager.getFromEmail(username);
-        if (account === undefined || account.password !== password)
+        if (account === undefined || account.password !== password) {
             return res.status(403).send();
+        }
+        
         res.json({
             "access_token": account.account_id,
             "expires_in": 86400,

@@ -1,0 +1,46 @@
+{
+    "daily": [
+        {
+            "item": "AthenaCharacter:CID_001_Athena_Commando_F_Default",
+            "quantity": 1,
+            "price": 69420
+        },
+        {
+            "item": "AthenaCharacter:CID_002_Athena_Commando_F_Default",
+            "quantity": 1,
+            "price": 69420
+        },
+        {
+            "item": "AthenaCharacter:CID_003_Athena_Commando_F_Default",
+            "quantity": 1,
+            "price": 69420
+        },
+        {
+            "item": "AthenaCharacter:CID_004_Athena_Commando_F_Default",
+            "quantity": 1,
+            "price": 69420
+        },
+        {
+            "item": "AthenaCharacter:CID_005_Athena_Commando_M_Default",
+            "quantity": 1,
+            "price": 69420
+        },
+        {
+            "item": "AthenaCharacter:CID_006_Athena_Commando_M_Default",
+            "quantity": 1,
+            "price": 69420
+        }
+    ],
+    "weekly": [
+        {
+            "item": "AthenaCharacter:CID_007_Athena_Commando_M_Default",
+            "quantity": 1,
+            "price": 69420
+        },
+        {
+            "item": "AthenaCharacter:CID_008_Athena_Commando_M_Default",
+            "quantity": 1,
+            "price": 69420
+        }
+    ]
+}
