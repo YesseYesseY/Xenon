@@ -17,6 +17,7 @@ function startServer() {
     app.use("/content", require("./routers/content"));
     app.use("/datarouter", require("./routers/datarouter"));
     app.use("/friends", require("./routers/friends"));
+    app.use("/fortnite/api/cloudstorage", require("./routers/cloudstorage"));
     
     app.get("/images/:name", (req, res) => {
         res.sendFile(path.resolve(`./images/${req.params.name}`));

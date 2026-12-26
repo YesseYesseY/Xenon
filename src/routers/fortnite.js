@@ -15,15 +15,6 @@ router.get("/api/game/v2/enabled_features", (req, res) => {
     res.json([]); // Array of strings?
 });
 
-router.get("/api/cloudstorage/user/:accountId", (req, res) => {
-    res.json([]);
-});
-
-// EnumerateUserFilesUrl /api/cloudstorage/user/`id
-//           UserFileUrl /api/cloudstorage/user/`id/`filename
-//      WriteUserFileUrl /api/cloudstorage/user/`id/`filename
-//   RequestUsageInfoUrl /api/cloudstorage/storage/`id/info
-
 // QueryTheaterList - Required on old builds before BR became priority
 router.get("/api/game/v2/world/info", (req, res) => {
     // /Script/FortniteGame.FortActiveTheaterInfo
@@ -35,9 +26,10 @@ router.get("/api/game/v2/world/info", (req, res) => {
 });
 
 // /Script/McpProfileSys.ProfileUpdateSingle
-router.post("/api/game/v2/profile/:accountId/client/QueryProfile", (req, res) => {
+router.post("/api/game/v2/profile/:accountId/client/:thing", (req, res) => {
     const profileId = req.params.profileId || "common_core";
 
+    console.log(req.params.thing);
     console.log(req.query);
 
     res.json({
@@ -88,18 +80,60 @@ router.get("/api/versioncheck", (req, res) => {
     })
 });
 
-// EnumerateFiles
-router.get("/api/cloudstorage/system", (req, res) => {
-    res.json([]);
+// GetUserPrivilege 
+router.get("/api/v2/versioncheck/:platform", (req, res) => {
+    // "NO_UPDATE", "NOT_ENABLED", "SOFT_UPDATE", "HARD_UPDATE", "APP_REDIRECT"
+    res.json({
+        "type": "NO_UPDATE"
+    })
 });
 
-// /Script/ScheduledEvents.CalendarDownload
+// Returns /Script/ScheduledEvents.CalendarDownload
 router.get("/api/calendar/v1/timeline", (req, res) => {
+    const farInTheFuture = new Date(0xDFFFFFFFFFFF).toISOString();
+    const farInThePast = new Date(0).toISOString();
+    const now = new Date().toISOString();
+
+    // Channels:
+    //  - client-events
+    //  - client-matchmaking    
     res.json({
-        "CurrentTime": new Date().toISOString(),
-        "EventsTimeOffsetHrs": 0,
-        "CacheIntervalMins": 60,
-        "Channels": {}
+        "CurrentTime": now,
+        // NOTE: Added sometime between 2.3 and 10.40
+        // "EventsTimeOffsetHrs": 0,
+        // "CacheIntervalMins": 60,
+        "Channels": {
+            "client-events": {
+                "CacheExpire": farInTheFuture,
+                "States": [
+                    {
+                        "ValidFrom": farInThePast,
+                        "ActiveEvents": [
+                            // {
+                            //     "EventType": "EventFlag.LobbyWinterDecor",
+                            //     "ActiveUntil": farInTheFuture
+                            // }
+                        ],
+                        "State": {} // ???
+                    }
+                ],
+            },
+            "client-matchmaking": {
+                "CacheExpire": farInTheFuture,
+                "States": [
+                    {
+                        "ValidFrom": farInThePast,
+                        "ActiveEvents": [
+                            // {
+                            //     "EventType": "EventFlag.BR.Allow50v50",
+                            //     "ActiveUntil": farInTheFuture
+                            // }
+                        ],
+                        "State": {} // ???
+                    }
+                ],
+            }
+        }
     });
 });
 
