@@ -5,7 +5,7 @@ const account_manager = require("../accounts/account_manager");
 const router = express.Router();
 
 router.get("/website", (req, res) => {
-    res.sendFile(path.resolve("./Src/website/index.html"));
+    res.sendFile(path.resolve("./src/website/index.html"));
 });
 
 router.post("/website/create", (req, res) => {

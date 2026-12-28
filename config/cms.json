@@ -23,9 +23,9 @@
         ],
         "region": [
             {
-                "region": "NAE",
+                "region": "XENON",
                 "title": "Region News Title!",
-                "body": "This is a News Message that can only be seen in region NAE!",
+                "body": "This is a News Message that can only be seen in region XENON!",
                 "image": "http://127.0.0.1:3551/images/yes_256.png"
             }
         ],
@@ -53,7 +53,7 @@
         ],
         "region": [
             {
-                "region": "NAE",
+                "region": "XENON",
                 "title": "Region Emergency Notice Title!",
                 "body": "Region Emergency Notice Body!"
             }

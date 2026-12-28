@@ -43,6 +43,8 @@ class AccountManager {
     }
 
     createAccount(email, password, username) {
+        email = email.toLowerCase();
+        
         if (!this.canCreateAccount(email, username))
             return undefined;
 
@@ -53,6 +55,8 @@ class AccountManager {
     }
 
     getFromEmail(email) {
+        email = email.toLowerCase();
+        
         for (let i = 0; i < this.accounts.length; i++) {
             if (this.accounts[i].email === email)
                 return this.accounts[i];

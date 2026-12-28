@@ -31,3 +31,104 @@
 ## Misc
  - EventFlag.BR.CandyCaneGuns
  - EventFlag.SupplyDropGift
+
+# Attributes
+I don't really have a consistant way of finding stats/attributes. Usually it's just looking for snake case strings that are connected to any type of function handling jsons somehow and makes sense to be an attribute. 
+I also don't know what profile they're associated with, but that could be guessed pretty easily.
+ - "banner_icon"
+ - "banner_color"
+ - "favorite_glider"
+ - "favorite_pickaxe"
+ - "favorite_character"
+ - "favorite_hat"
+ - "favorite_backpack"
+ - "favorite_loadingscreen"
+ - "favorite_battlebus"
+ - "favorite_dance"
+ - "favorite_victorypose"
+ - "level"
+ - "player_loadout"
+ - "xp"
+ - "client_settings"
+ - "quest_manager"
+ - "daily_purchases"
+ - "in_app_purchases"
+ - "season"
+ - "collection_book"
+ - "daily_rewards"
+ - "current_mtx_platform"
+ - "default_hero_squad_id"
+ - "homebase"
+
+
+# Template Prefixes
+ - WorldItem
+ - Ammo
+ - Badge
+ - BackpackPickup
+ - BuildingPiece
+ - CharacterPart
+ - Consumable
+ - Deco
+ - EditTool
+ - Ingredient
+ - Food
+ - Gadget
+ - HomebaseGadget
+ - HeroAbility
+ - MissionItem
+ - Trap
+ - Weapon
+ - WeaponMelee
+ - WeaponRanged
+ - WeaponHarvest
+ - WorldResource
+ - AccountItem
+ - AccountResource
+ - CollectedResource
+ - Alteration
+ - CardPack
+ - CharacterCosmetic
+ - Currency
+ - Hero
+ - Schematic
+ - Worker
+ - Token
+ - DailyRewardScheduleToken
+ - CodeToken
+ - Buff
+ - BuffCredit
+ - Quest
+ - Compendium
+ - CompendiumBundle
+ - GameplayModifier
+ - Outpost
+ - HomebaseNode
+ - Defender
+ - ConversionControl
+ - DeployableBaseCloudSave
+ - ConsumableAccountItem
+ - Quota
+ - Expedition
+ - HomebaseBannerIcon
+ - HomebaseBannerColor
+ - AthenaGlider
+ - AthenaPickaxe
+ - AthenaHat
+ - AthenaBackpack
+ - AthenaCharacter
+ - AthenaDance
+ - AthenaConsumableEmote
+ - AthenaLoadingScreen
+ - AthenaBattleBus
+ - AthenaVictoryPose
+ - AthenaSeasonTreasure
+ - AthenaSeason
+ - EventDescription
+ - AthenaMedal
+ - EventPurchaseTracker
+ - SpecialItem
+ - Emote
+ - Stack
+ - CollectionBookPage
+ - Profile
