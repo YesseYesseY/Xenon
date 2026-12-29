@@ -4,11 +4,11 @@ const account_manager = require("../accounts/account_manager");
 
 const router = express.Router();
 
-router.get("/website", (req, res) => {
+router.get("/", (req, res) => {
     res.sendFile(path.resolve("./src/website/index.html"));
 });
 
-router.post("/website/create", (req, res) => {
+router.post("/create", (req, res) => {
     const email = req.body.email;
     const password = req.body.password;
     const username = req.body.username;
@@ -27,6 +27,38 @@ router.post("/website/create", (req, res) => {
         return res.send("Failed to create account");
 
     res.send("Created account!");
+});
+
+router.get("/admin", (req, res) => {
+    const email = req.query.email;
+    const password = req.query.password;
+
+    const account = account_manager.getFromEmail(email);
+    if (account === undefined) {
+        return res.status(403).send();
+    }
+    
+    if (password !== account.password)
+        return res.status(403).send("Invalid Password");
+    
+    res.sendFile(path.resolve("./src/website/admin.html"));
+});
+
+router.get("/reset", (req, res) => {
+    const email = req.query.email;
+    const password = req.query.password;
+    
+    const account = account_manager.getFromEmail(email);
+    if (account === undefined) {
+        return res.status(403).send();
+    }
+    
+    if (password !== account.password)
+        return res.status(403).send("Invalid Password");
+
+    account.reset();
+    account.save();
+    res.status(200).send();
 });
 
 module.exports = router;

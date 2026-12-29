@@ -46,6 +46,7 @@ I also don't know what profile they're associated with, but that could be guesse
  - "favorite_battlebus"
  - "favorite_dance"
  - "favorite_victorypose"
+ - "favorite_skydivecontrail"
  - "level"
  - "player_loadout"
  - "xp"
@@ -59,7 +60,7 @@ I also don't know what profile they're associated with, but that could be guesse
  - "current_mtx_platform"
  - "default_hero_squad_id"
  - "homebase"
-
+ - "named_counters"
 
 # Template Prefixes
  - WorldItem
@@ -124,6 +125,7 @@ I also don't know what profile they're associated with, but that could be guesse
  - AthenaVictoryPose
  - AthenaSeasonTreasure
  - AthenaSeason
+ - AthenaSkyDiveContrail
  - EventDescription
  - AthenaMedal
  - EventPurchaseTracker

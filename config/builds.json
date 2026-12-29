@@ -12,6 +12,16 @@
             "events": [
                 "EventFlag.LobbySeason4"
             ]
+        },
+        "5": {
+            "events": [
+                "EventFlag.LobbySeason5"
+            ]
+        },
+        "6": {
+            "events": [
+                "EventFlag.LobbySeason6"
+            ]
         }
     },
     "buildSpecific": {

@@ -20,16 +20,9 @@ function fullProfileUpdate(account, profileId) {
     }
 
     let attributes = {};
-    if (profileId === "athena") {
-        attributes.level = 69;
-
-        // No prefix on these apparently, wouldn't know that without SetBattleRoyaleBanner body
-        attributes.banner_color = "DefaultColor17";
-        attributes.banner_icon = "StandardBanner9";
-
-        // These are not like banners, they're the id of the item. Thanks to EquipBattleRoyaleCustomization body
-        // attributes.favorite_pickaxe = "f56a3eefe2afd2e2736e1244d00472e2";
-        
+    const profile = account.profiles[profileId];
+    if (profile !== undefined) {
+        attributes = profile.attributes;
     }
 
     return {
@@ -44,6 +37,66 @@ function fullProfileUpdate(account, profileId) {
             "items": items
         }
     }
+}
+
+function statModified(name, value) {
+    return {
+        "changeType": "statModified",
+        "name": name,
+        "value": value
+    };
+}
+
+// Body: {  homebaseBannerIconId: "StandardBanner1", homebaseBannerColorId: "DefaultColor1" }
+function setBattleRoyaleBanner(profileId, account, body) {
+    account.setAttribute(profileId, "banner_color", body.homebaseBannerColorId);
+    account.setAttribute(profileId, "banner_icon", body.homebaseBannerIconId);
+    account.incrementRevision(profileId);
+    account.save();
+
+    return [
+        statModified("banner_color", body.homebaseBannerColorId),
+        statModified("banner_icon", body.homebaseBannerIconId)
+    ];
+}
+
+// Body: { "newPlatform": "EpicPC" }
+function setMtxPlatform(profileId, account, body) {
+    account.setAttribute(profileId, "current_mtx_platform", body.newPlatform);
+    account.incrementRevision(profileId);
+    account.save();
+
+    return [statModified("current_mtx_platform", body.newPlatform)]
+}
+
+// Body: {  slotName: 'Pickaxe', itemToSlot: 'f56a3eefe2afd2e2736e1244d00472e2', indexWithinSlot: 0 }
+function equipBattleRoyaleCustomization(profileId, account, body) {
+    let statName = "";
+    let useIndex = false;
+    switch (body.slotName) {
+        case "Dance":
+            useIndex = true;
+        case "Glider":
+        case "Pickaxe":
+        case "Character":
+        case "Backpack":
+        case "SkyDiveContrail":
+        case "LoadingScreen":
+            statName = `favorite_${body.slotName.toLowerCase()}`;
+            break;
+        default:
+            console.log(`EquipBattleRoyaleCustomization Invalid Type: ${body.slotName}`);
+            return [];
+    }
+    if (useIndex) {
+        account.setAttributeIndex(profileId, statName, body.indexWithinSlot, body.itemToSlot);
+    } else {
+        account.setAttribute(profileId, statName, body.itemToSlot);
+    }
+    account.incrementRevision(profileId);
+    account.save();
+
+    return [statModified(statName, account.getAttribute(profileId, statName))];
 }
 
 // /Script/McpProfileSys.ProfileUpdateSingle
@@ -62,11 +115,13 @@ router.post("/:accountId/client/:thing", (req, res) => {
     //  - itemQuantityChanged
     //  - statModified
 
-    const profileChanges = [];
+    const baseRevision = account.getRevision(profileId);
+
+    let profileChanges = [];
 
     switch (req.params.thing) {
         case "SetMtxPlatform":
-            // Body: { "newPlatform": "EpicPC" }
+            profileChanges = setMtxPlatform(profileId, account, req.body);
             break;
         case "MarkItemSeen":
             // Body: { "itemIds": [ "61c78cbcd9cd42fe9743e87f52abd108", "6d445ac865d6da1a53309ecf69599c6b" ] }
@@ -78,10 +133,10 @@ router.post("/:accountId/client/:thing", (req, res) => {
             // Body: { "counterName": "SubGameSelectCount_Athena" }
             break;
         case "SetBattleRoyaleBanner":
-            // Body: {  homebaseBannerIconId: 'StandardBanner1', homebaseBannerColorId: 'DefaultColor1' }
+            profileChanges = setBattleRoyaleBanner(profileId, account, req.body);
             break;
         case "EquipBattleRoyaleCustomization":
-            // Body: {  slotName: 'Pickaxe', itemToSlot: 'f56a3eefe2afd2e2736e1244d00472e2', indexWithinSlot: 0 }
+            profileChanges = equipBattleRoyaleCustomization(profileId, account, req.body);
             break;
         default:
             console.log(`Unknown profile thing: ${req.params.thing}`)
@@ -97,10 +152,10 @@ router.post("/:accountId/client/:thing", (req, res) => {
     }
 
     res.json({
-        "ProfileRevision": 1,
+        "ProfileRevision": account.getRevision(profileId),
         "ProfileId": profileId,
-        "ProfileChangesBaseRevision": 1,
-        "ProfileChanges": [fullProfileUpdate(account, profileId)],
+        "ProfileChangesBaseRevision": baseRevision,
+        "ProfileChanges": profileChanges,
         // "LockExpiration": ,
         "Notifications": [],
         "ProfileCommandRevision": 1,

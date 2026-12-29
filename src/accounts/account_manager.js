@@ -51,12 +51,14 @@ class AccountManager {
         const account = Account.new(email, password, username);
         this.accounts.push(account);
         account.save();
+        
+        console.log(`Created account "${account.username}"`);
         return account;
     }
 
     getFromEmail(email) {
         email = email.toLowerCase();
-        
+
         for (let i = 0; i < this.accounts.length; i++) {
             if (this.accounts[i].email === email)
                 return this.accounts[i];

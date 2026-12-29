@@ -73,8 +73,10 @@ router.get("/api/epicdomains/ssodomains", (req, res) => {
 });
 
 router.delete("/api/oauth/sessions/kill", (req, res) => {
-    // idk where this is but doing this fixes disconnected so imma keep it like this
-    res.json("uwu");
+    // L"Kill auth sessions request complete. url=%s code=%d response=%s"
+    res.json({
+        // "Client": ???
+    });
 });
 
 // VerifyAuth

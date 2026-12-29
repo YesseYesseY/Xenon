@@ -12,13 +12,7 @@ class Account {
         this.password = "";
         this.username = "";
         this.account_id = "";
-        this.profiles = {
-            "athena": {
-                "items": {
-
-                }
-            }
-        }
+        this.profiles = {};
     }
 
     static fromJson(json) {
@@ -33,18 +27,7 @@ class Account {
         account.password = password;
         account.username = username;
         account.account_id = randomId();
-
-        account.addItem("athena", "AthenaDance:EID_DanceMoves", 1);
-        account.addItem("athena", "AthenaPickaxe:DefaultPickaxe", 1);
-        account.addItem("athena", "AthenaGlider:DefaultGlider", 1);
-        account.addItem("athena", "AthenaCharacter:CID_001_Athena_Commando_F_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_002_Athena_Commando_F_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_003_Athena_Commando_F_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_004_Athena_Commando_F_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_005_Athena_Commando_M_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_006_Athena_Commando_M_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_007_Athena_Commando_M_Default", 1);
-        account.addItem("athena", "AthenaCharacter:CID_008_Athena_Commando_M_Default", 1);
+        account.reset();
 
         return account;
     }
@@ -53,15 +36,71 @@ class Account {
         fs.writeFileSync(path.join(global.AccountsPath, `${this.account_id}.json`), JSON.stringify(this));
     }
 
+    reset() {
+        this.profiles = {};
+
+        const danceMoves = this.addItem("athena", "AthenaDance:EID_DanceMoves", 1);
+        const defaultPickaxe = this.addItem("athena", "AthenaPickaxe:DefaultPickaxe", 1);
+        const defaultGlider = this.addItem("athena", "AthenaGlider:DefaultGlider", 1);
+
+        this.setAttribute("athena", "level", 1);
+        this.setAttribute("athena", "xp", 0);
+        this.setAttribute("athena", "favorite_glider", defaultGlider);
+        this.setAttribute("athena", "favorite_pickaxe", defaultPickaxe);
+        this.setAttribute("athena", "favorite_character", "");
+        this.setAttribute("athena", "favorite_hat", "");
+        this.setAttribute("athena", "favorite_backpack", "");
+        this.setAttribute("athena", "favorite_loadingscreen", "");
+        this.setAttribute("athena", "favorite_battlebus", "");
+        this.setAttribute("athena", "favorite_dance", [danceMoves, "", "", "", "", ""]);
+        this.setAttribute("athena", "favorite_victorypose", "");
+        this.setAttribute("athena", "banner_color", "DefaultColor1");
+        this.setAttribute("athena", "banner_icon", "StandardBanner1");
+    }
+
+    getProfile(profileId) {
+        if (this.profiles[profileId] === undefined) {
+            this.profiles[profileId] = {
+                "items": {},
+                "attributes": {},
+                "revision": 0
+            };
+        }
+        return this.profiles[profileId];
+    }
+
     addItem(profileId, templateId, quantity, attributes) {
         attributes = attributes || {};
         quantity = quantity || 1;
 
-        this.profiles[profileId].items[randomId()] = {
+        const id = randomId();
+        this.getProfile(profileId).items[id] = {
             "templateId": templateId,
             "quantity": quantity,
             "attributes": attributes
         }
+
+        return id;
+    }
+
+    setAttribute(profileId, name, value) {
+        this.getProfile(profileId).attributes[name] = value;
+    }
+    
+    setAttributeIndex(profileId, name, index, value) {
+        this.getProfile(profileId).attributes[name][index] = value;
+    }
+    
+    getAttribute(profileId, name) {
+        return this.getProfile(profileId).attributes[name];
+    }
+
+    incrementRevision(profileId) {
+        this.getProfile(profileId).revision++;
+    }
+    
+    getRevision(profileId) {
+        return this.getProfile(profileId).revision;
     }
 }
 

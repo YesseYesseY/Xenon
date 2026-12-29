@@ -31,7 +31,7 @@ function startServer() {
         next();
     });
     
-    app.use(require("./routers/website"));
+    app.use("/website", require("./routers/website"));
     app.use("/account", require("./routers/account"));
     app.use("/waitingroom", require("./routers/waitingroom"));
     app.use("/fortnite", require("./routers/fortnite"));

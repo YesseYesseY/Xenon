@@ -35,4 +35,8 @@ router.get("/api/public/friends/:accountId", (req, res) => {
    // ]);
 });
 
+router.get("/api/public/blocklist/:accountId", (req, res) => {
+    res.json([]);
+});
+
 module.exports = router;
