@@ -32,6 +32,23 @@
                 "EventFlag.BR.CandyCaneGuns",
                 "EventFlag.SupplyDropGift"
             ]
+        },
+        "5.10": {
+            "events": [
+                "EventFlag.BirthdayBattleBus"
+            ]
+        },
+        "6.20": {
+            "events": [
+                "EventFlag.LobbySeason6Halloween",
+                "EventFlag.HalloweenBattleBus"
+            ]
+        },
+        "6.21": {
+            "events": [
+                "EventFlag.LobbySeason6Halloween",
+                "EventFlag.HalloweenBattleBus"
+            ]
         }
     }
 }

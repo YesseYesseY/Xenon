@@ -90,7 +90,25 @@ router.get("/api/oauth/verify", (req, res) => {
 
 // QueryUserInfo
 router.get("/api/public/account", (req, res) => {
-    // const accountIds = Array.isArray(req.query.accountId) ? req.query.accountId : [req.query.accountId];
+    const accountIds = Array.isArray(req.query.accountId) ? req.query.accountId : [req.query.accountId];
+
+    // 0x27dbc70
+    const ret = [];
+    accountIds.forEach(id => {
+        const account = account_manager.getFromId(id);
+        if (account === undefined) {
+            return;
+        }
+
+        ret.push({
+            "id": account.account_id,
+            "displayName": account.username,
+            "externalAuths": [],
+
+        });
+    });
+
+    res.json(ret);
 });
 
 module.exports = router;

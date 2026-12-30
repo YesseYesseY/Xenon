@@ -43,8 +43,6 @@ class Account {
         const defaultPickaxe = this.addItem("athena", "AthenaPickaxe:DefaultPickaxe", 1);
         const defaultGlider = this.addItem("athena", "AthenaGlider:DefaultGlider", 1);
 
-        this.setAttribute("athena", "level", 1);
-        this.setAttribute("athena", "xp", 0);
         this.setAttribute("athena", "favorite_glider", defaultGlider);
         this.setAttribute("athena", "favorite_pickaxe", defaultPickaxe);
         this.setAttribute("athena", "favorite_character", "");
@@ -56,6 +54,13 @@ class Account {
         this.setAttribute("athena", "favorite_victorypose", "");
         this.setAttribute("athena", "banner_color", "DefaultColor1");
         this.setAttribute("athena", "banner_icon", "StandardBanner1");
+        
+        this.setAttribute("athena", "level", 1);
+        this.setAttribute("athena", "xp", 0);
+        this.setAttribute("athena", "accountLevel", 1); // WHY ARE YOU NOT SNAKE CASE BUT EVERYTHING ELSE IS ?????
+        this.setAttribute("athena", "book_level", 1);
+        this.setAttribute("athena", "book_xp", 0);
+        this.setAttribute("athena", "book_purchased", false);
     }
 
     getProfile(profileId) {

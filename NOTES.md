@@ -18,6 +18,9 @@
  - EventFlag.LobbyHalloweenDecor
  - EventFlag.LobbyWinterDecor
  - EventFlag.LobbySeason4
+ - EventFlag.LobbySeason5
+ - EventFlag.LobbySeason6
+ - EventFlag.LobbySeason6Halloween
 
 ## Playlists
  - EventFlag.BR.DisallowSolo
@@ -27,10 +30,13 @@
 
 # Battle Bus
  - EventFlag.WinterBattleBus
+ - EventFlag.BirthdayBattleBus
+ - EventFlag.HalloweenBattleBus
 
 ## Misc
  - EventFlag.BR.CandyCaneGuns
  - EventFlag.SupplyDropGift
+ - EventFlag.SupplyDropBDay
 
 # Attributes
 I don't really have a consistant way of finding stats/attributes. Usually it's just looking for snake case strings that are connected to any type of function handling jsons somehow and makes sense to be an attribute. 
@@ -59,8 +65,14 @@ I also don't know what profile they're associated with, but that could be guesse
  - "daily_rewards"
  - "current_mtx_platform"
  - "default_hero_squad_id"
+ - "login_reward"
  - "homebase"
  - "named_counters"
+ - "accountLevel"
+ - "book_level"
+ - "book_xp"
+ - "book_purchased"
+ - "season_num"
 
 # Template Prefixes
  - WorldItem

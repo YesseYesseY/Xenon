@@ -60,12 +60,7 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
     
     if (req.fortBuild !== undefined) {
         let version = req.fortBuild.version;
-        let season = undefined;
-        if (version === "Cert") {
-            version = req.fortBuild.cl;
-        } else {
-            season = Math.floor(version);
-        }
+        let season = req.fortBuild.season;
 
         if (builds_data.buildSpecific[version] !== undefined) {
             builds_data.buildSpecific[version].events.forEach(e => {
@@ -88,7 +83,12 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
 
     // Channels:
     //  - client-events
-    //  - client-matchmaking    
+    //    - State Struct: /Script/FortniteGame.FortClientEventsState
+    //  - client-matchmaking
+    //    - State Struct: /Script/FortniteGame.FortMatchmakingEventsState
+
+    // /Script/FortniteGame.FortClientEventsState
+    // This ^ is what State: {} should return I'm 99% sure. 
     res.json({
         "CurrentTime": now,
         // NOTE: Added sometime between 2.3 and 10.40
@@ -101,7 +101,33 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
                     {
                         "ValidFrom": farInThePast,
                         "ActiveEvents": events,
-                        "State": {} // ???
+                        "State": {
+                            // /Script/FortniteGame.FortRotationalContentEventsState
+                            "ActiveStorefronts": [
+                                "BRDailyStorefront",
+                                "BRWeeklyStorefront"
+                            ],
+                            "ActiveEventFlags": [
+                                // todo?
+                            ],
+                            "EventNamedWeights": {
+                                // ???
+                            },
+                            "ExpirationTimes": [
+                                // ???
+                            ],
+
+                            // /Script/FortniteGame.FortClientEventsState
+                            "SeasonNumber": req.fortBuild.season,
+                            "SeasonTemplateId": `AthenaSeason:AthenaSeason${req.fortBuild.season}`,
+                            "MatchXpBonusPoints": 69.0, // Bonus XP Event, 1.0 = 1%, 5.0 = 5%.
+                            "SeasonBegin": farInThePast,
+                            "SeasonEnd": farInTheFuture,
+                            "SeasonDisplayedEnd": farInTheFuture,
+                            "WeeklyStoreEnd": farInTheFuture,
+                            "StwEventStoreEnd": farInTheFuture,
+                            "StwWeeklyStoreEnd": farInTheFuture
+                        }
                     }
                 ],
             },
@@ -111,7 +137,17 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
                     {
                         "ValidFrom": farInThePast,
                         "ActiveEvents": [],
-                        "State": {} // ???
+                        "State": {
+                            // /Script/FortniteGame.FortMatchmakingEventsState
+                            "Region": {
+                                "XENON": {
+                                    "bDuosEnabled": true,
+                                    "bFiftyFiftyEnabled": true,
+                                    "EventFlagsForcedOn": [],
+                                    "EventFlagsForcedOff": []
+                                }
+                            }
+                        }
                     }
                 ],
             }
@@ -122,6 +158,36 @@ router.get("/api/calendar/v1/timeline", (req, res) => {
 router.get("/api/game/v2/twitch/:accountId", (req, res) => {
     // 0x7854d0
     res.json([]);
+});
+
+// I'm pretty sure this SHOULD work but it's not... This also has the weirdest json parsin I've seen yet, it's just a nightmare.
+router.get("/api/stats/accountId/:accountId/bulk/window/:windowId", (req, res) => {
+    const statNames = [
+        "GameplayStat.BR.PlaceTop1",
+        "GameplayStat.BR.PlaceTop3",
+        "GameplayStat.BR.PlaceTop5",
+        "GameplayStat.BR.PlaceTop6",
+        "GameplayStat.BR.PlaceTop10",
+        "GameplayStat.BR.PlaceTop12",
+        "GameplayStat.BR.PlaceTop25",
+        "GameplayStat.BR.Kills",
+        "GameplayStat.BR.MatchesPlayed",
+        "GameplayStat.BR.MinutesPlayed",
+    ];
+
+    const ret = [];
+    statNames.forEach(s => {
+        ret.push({
+            "name": s,
+            "value": 69
+        });
+    })
+
+    ret.push({
+        "name": "GameplayStat.BR.LastModified",
+        "value": new Date().toISOString()
+    });
+    res.json(ret);
 });
 
 module.exports = router;

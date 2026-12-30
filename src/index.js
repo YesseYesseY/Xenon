@@ -19,10 +19,23 @@ function startServer() {
         const yes =  userAgent.match(buildRegex);
         
         if (yes !== null && yes.length == 3) {
+            let season = Math.floor(yes[1]);
+            if (isNaN(season)) {
+                switch (yes[2]) { // TODO: This probably doesn't need to be a switch it can prob be done with  >= and <= but the only "Cert" version build I have is 2.3 rn.
+                    case "3847564":
+                        season = 2;
+                        break;
+                    default:
+                        season = 1;
+                        console.log("Couldn't get season number");
+                        break;
+                }
+            }
             req.fortBuild = {
                 "raw": yes[0],
                 "version": yes[1],
-                "cl": yes[2]
+                "cl": yes[2],
+                "season": season
             };
         }
 

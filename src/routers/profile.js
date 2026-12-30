@@ -6,7 +6,7 @@ const banner_colors = require("../../tools/out/bannercolor.json");
 
 const router = express.Router();
 
-function fullProfileUpdate(account, profileId) {
+function fullProfileUpdate(account, profileId, req) {
     let items = {};
 
     // profile0 got changed to common_core somewhere between 3.2 and 3.5
@@ -25,6 +25,10 @@ function fullProfileUpdate(account, profileId) {
         attributes = profile.attributes;
     }
 
+    if (profileId === "athena") {
+        attributes.season_num = req.fortBuild.season;
+    }
+    
     return {
         "changeType": "fullProfileUpdate",
         "profile": {
@@ -147,7 +151,7 @@ router.post("/:accountId/client/:thing", (req, res) => {
             console.log(req.query)
             console.log("-------");
         case "QueryProfile":
-            profileChanges.push(fullProfileUpdate(account, profileId));
+            profileChanges.push(fullProfileUpdate(account, profileId, req));
             break;
     }
 
