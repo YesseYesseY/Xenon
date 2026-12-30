@@ -61,6 +61,15 @@ class Account {
         this.setAttribute("athena", "book_level", 1);
         this.setAttribute("athena", "book_xp", 0);
         this.setAttribute("athena", "book_purchased", false);
+
+        // /Script/FortniteGame.FortAthenaSeasonStats
+        this.setAttribute("athena", "season", {
+            "NumWins": 69,
+            "NumHighBracket": 34,
+            "NumLowBracket": 35
+        });
+
+        this.setAttribute("common_core", "mfa_enabled", true);
     }
 
     getProfile(profileId) {

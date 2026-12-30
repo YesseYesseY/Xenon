@@ -26,7 +26,7 @@ function fullProfileUpdate(account, profileId, req) {
     }
 
     if (profileId === "athena") {
-        attributes.season_num = req.fortBuild.season;
+        attributes.season_num = req.fortBuild.season; // I don't understand why this is needed, it does a check that's basically "if (season_num == UFortSeasonalEventManager::CurrentSeason())" like what?
     }
     
     return {

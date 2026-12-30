@@ -73,6 +73,7 @@ I also don't know what profile they're associated with, but that could be guesse
  - "book_xp"
  - "book_purchased"
  - "season_num"
+ - "mfa_enabled"
 
 # Template Prefixes
  - WorldItem

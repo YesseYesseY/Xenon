@@ -160,32 +160,55 @@ router.get("/api/game/v2/twitch/:accountId", (req, res) => {
     res.json([]);
 });
 
-// I'm pretty sure this SHOULD work but it's not... This also has the weirdest json parsin I've seen yet, it's just a nightmare.
+// I wouldn't make my worst enemy try to reverse this...
 router.get("/api/stats/accountId/:accountId/bulk/window/:windowId", (req, res) => {
+    // FString::Printf(L"%s.%s.m0.p%d", StatName, "pc", playlistId);
+    // [statName].pc.m0.p[playlistId]
+
+    // Okay so all the stats are stored like "GameplayStat.BR.PlaceTop1"
+    // But then it replaces all "." with "_"
+    // Then it removes "GameplayStat_"
+    // Why not just store it as PlaceTop1???
+
+    // Also fun fact, I have no idea wher they cut off "GameplayStat."
+    // Because when I found out they replace . with _ i decided hey what else kind of bs are they doing
+    // and tried cutting off "GameplayStat." when it didn't work and it works.
     const statNames = [
-        "GameplayStat.BR.PlaceTop1",
-        "GameplayStat.BR.PlaceTop3",
-        "GameplayStat.BR.PlaceTop5",
-        "GameplayStat.BR.PlaceTop6",
-        "GameplayStat.BR.PlaceTop10",
-        "GameplayStat.BR.PlaceTop12",
-        "GameplayStat.BR.PlaceTop25",
-        "GameplayStat.BR.Kills",
-        "GameplayStat.BR.MatchesPlayed",
-        "GameplayStat.BR.MinutesPlayed",
+        "BR_PlaceTop1",
+        "BR_PlaceTop3",
+        "BR_PlaceTop5",
+        "BR_PlaceTop6",
+        "BR_PlaceTop10",
+        "BR_PlaceTop12",
+        "BR_PlaceTop25",
+        "BR_Kills",
+        "BR_MatchesPlayed",
+        "BR_MinutesPlayed",
     ];
 
     const ret = [];
     statNames.forEach(s => {
         ret.push({
-            "name": s,
-            "value": 69
+            "name": `${s}.pc.m0.p2`, // Solo
+            "value": 2
+        }, {
+            "name": `${s}.pc.m0.p10`, // Duo
+            "value": 10
+        }, {
+            "name": `${s}.pc.m0.p9`, // Squads
+            "value": 9
         });
     })
 
     ret.push({
-        "name": "GameplayStat.BR.LastModified",
-        "value": new Date().toISOString()
+        "name": "BR_LastModified.pc.m0.p2",
+        "value": 1500984000 // Math.floor(new Date().valueOf() / 1000)
+    }, {
+        "name": "BR_LastModified.pc.m0.p10",
+        "value": 1500984000 // Math.floor(new Date().valueOf() / 1000)
+    }, {
+        "name": "BR_LastModified.pc.m0.p9",
+        "value": 1500984000 // Math.floor(new Date().valueOf() / 1000)
     });
     res.json(ret);
 });
