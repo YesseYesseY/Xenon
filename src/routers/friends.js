@@ -32,6 +32,12 @@ router.get("/api/public/blocklist/:accountId", (req, res) => {
     });
 });
 
+router.get("/api/v1/:accountId/settings", (req, res) => {
+    res.json({
+        "acceptInvites": "yes" // This is a string but idk what it's supposed to be
+    });
+});
+
 // I think adding friends is handled in XMPP so I can't do that rn ;-;
 
 module.exports = router;

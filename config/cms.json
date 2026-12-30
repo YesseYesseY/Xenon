@@ -11,6 +11,12 @@
             "title": "Custom BR Title!",
             "body": "Custom BR Body!",
             "sale": true
+        },
+        "creative": {
+            "custom": false,
+            "title": "Custom Creative Title!",
+            "body": "Custom Creative Body!",
+            "sale": true
         }
     },
     "news": {

@@ -213,4 +213,6 @@ router.get("/api/stats/accountId/:accountId/bulk/window/:windowId", (req, res) =
     res.json(ret);
 });
 
+// NOTE: Leaderboard looks just as annoying as stats
+
 module.exports = router;

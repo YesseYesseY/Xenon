@@ -35,6 +35,20 @@ const CMSRet = {
                 "title": "100 Player PvP",
                 "body": "100 Player PvP Battle Royale.\n\nPvE progress does not affect Battle Royale."
             }
+        },
+        "creative": {
+            "platformoverrides": [],
+            "message": {
+                // "title": "NEW - Build Your Own Island!",
+                // "messagetype": "sale",
+                // "body": "Your Island. Your Friends. Your Rules.\n\nBuy the Battle Pass and get early access to your island in Creative!"
+
+                // "title": "New Featured Islands!",
+                // "messagetype": "sale",
+
+                "title": "Build Your Own Island!", // This is just a guess
+                "body": "Your Island. Your Friends. Your Rules.\n\nDiscover new ways to play Fortnite, play community made mini games with friends and build your dream island."
+            }
         }
     },
     
@@ -122,6 +136,14 @@ if (cms_config.gameSelect.stw.custom) {
     if (cms_config.gameSelect.stw.sale) {
         CMSRet.subgameselectdata.saveTheWorld.message.messagetype = "sale";
         CMSRet.subgameselectdata.saveTheWorldUnowned.message.messagetype = "sale";
+    }
+}
+
+if (cms_config.gameSelect.creative.custom) {
+    CMSRet.subgameselectdata.creative.message.title = cms_config.gameSelect.creative.title;
+    CMSRet.subgameselectdata.creative.message.body = cms_config.gameSelect.creative.body;
+    if (cms_config.gameSelect.creative.sale) {
+        CMSRet.subgameselectdata.creative.message.messagetype = "sale";
     }
 }
 

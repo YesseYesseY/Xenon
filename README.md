@@ -15,3 +15,4 @@ Fortnite Backend, guaranteed to be worse than any other backend out there so you
  - 6.20-CL-4497486
  - 6.30-CL-4579044
  - 6.31-CL-4573279
+ - 7.30-CL-4834550

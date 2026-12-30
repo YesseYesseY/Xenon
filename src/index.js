@@ -56,6 +56,7 @@ function startServer() {
     app.use("/fortnite/api/cloudstorage", require("./routers/cloudstorage"));
     app.use("/fortnite/api/storefront", require("./routers/storefront"));
     app.use("/fortnite/api/game/v2/profile", require("./routers/profile"));
+    app.use("/api/v1/events", require("./routers/events"));
     
     app.get("/images/:name", (req, res) => {
         res.sendFile(path.resolve(`./images/${req.params.name}`));
