@@ -13,6 +13,7 @@ class Account {
         this.username = "";
         this.account_id = "";
         this.profiles = {};
+        this.friends = {};
     }
 
     static fromJson(json) {

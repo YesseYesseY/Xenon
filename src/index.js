@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const { startXmppServer } = require("./xmpp");
 
 function startServer() {
     const app = express();
@@ -53,6 +54,7 @@ function startServer() {
     app.use("/content", require("./routers/content"));
     app.use("/datarouter", require("./routers/datarouter"));
     app.use("/friends", require("./routers/friends"));
+    app.use("/party", require("./routers/party"));
     app.use("/fortnite/api/cloudstorage", require("./routers/cloudstorage"));
     app.use("/fortnite/api/storefront", require("./routers/storefront"));
     app.use("/fortnite/api/game/v2/profile", require("./routers/profile"));
@@ -67,7 +69,8 @@ function startServer() {
     });
     
     app.listen(port, () => {
-        console.log(`Xenon app listening on port ${port}`);
+        console.log(`Xenon backend listening on port ${port}`);
+        startXmppServer();
     });
 }
 

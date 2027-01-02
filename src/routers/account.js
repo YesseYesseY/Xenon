@@ -111,4 +111,16 @@ router.get("/api/public/account", (req, res) => {
     res.json(ret);
 });
 
+// QueryUserIdFromDisplayName
+router.get("/api/public/account/displayName/:name", (req, res) => {
+    const account = account_manager.getFromName(req.params.name);
+    if (account === undefined) {
+        return res.status(404).send();
+    }
+    
+    res.json({
+        "id": account.account_id
+    });
+});
+
 module.exports = router;

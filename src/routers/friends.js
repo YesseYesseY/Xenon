@@ -1,27 +1,18 @@
 const express = require("express");
 const path = require("path");
 const account_manager = require("../accounts/account_manager");
+const { xmpp_clients } = require("../xmpp");
 
 const router = express.Router();
 
 // ReadFriendsList
 router.get("/api/public/friends/:accountId", (req, res) => {
-    const ret = [];
-    account_manager.accounts.forEach(a => {
-        ret.push({
-            "accountId": "74d70a71519c3d909765a705d449405e",
-            "direction": "INBOUND", // OUTBOUND, INBOUND
-            "status": "ACCEPTED", // ACCEPTED, PENDING
-            "connections": [
-                // {
-                //     "name": "idkman_name",
-                //     "id": "idkman_id",
-                //     "source": "idkman_source"
-                // }
-            ]
-        })
-    });
-    res.json(ret);
+    const account = account_manager.getFromId(req.params.accountId);
+    if (account === undefined) {
+        return res.status(404).send();
+    }
+
+    return res.json(Object.values(account.friends));
 });
 
 router.get("/api/public/blocklist/:accountId", (req, res) => {
@@ -36,6 +27,54 @@ router.get("/api/v1/:accountId/settings", (req, res) => {
     res.json({
         "acceptInvites": "yes" // This is a string but idk what it's supposed to be
     });
+});
+
+router.post("/api/public/friends/:accountId/:friendId", (req, res) => {
+    const accountId = req.params.accountId;
+    const friendId = req.params.friendId;
+    
+    const myAccount = account_manager.getFromId(accountId);
+    const friendAccount = account_manager.getFromId(friendId);
+    
+    if (myAccount === undefined || friendAccount === undefined) {
+        return res.status(404).send();
+    }
+
+    if (myAccount.friends[friendId] !== undefined) {
+        myAccount.friends[friendId].status = "ACCEPTED";
+        friendAccount.friends[accountId].status = "ACCEPTED";
+        myAccount.save();
+        friendAccount.save();
+    } else {
+        myAccount.friends[friendId] = {
+            "accountId": friendId,
+            "direction": "OUTBOUND",
+            "status": "PENDING",
+            "connections": [],
+            "created": new Date().toISOString()
+        };
+        friendAccount.friends[accountId] = {
+            "accountId": accountId,
+            "direction": "INBOUND",
+            "status": "PENDING",
+            "connections": [],
+            "created": new Date().toISOString()
+        };
+        myAccount.save();
+        friendAccount.save();
+    }
+
+    const myClient = xmpp_clients[accountId];
+    const friendClient = xmpp_clients[friendId];
+    if (myClient !== undefined) {
+        myClient.xmppFriendAdded(myAccount.friends[friendId]);
+    }
+
+    if (friendClient !== undefined) {
+        friendClient.xmppFriendAdded(friendAccount.friends[accountId]);
+    }
+    
+    res.status(203).send();
 });
 
 // I think adding friends is handled in XMPP so I can't do that rn ;-;

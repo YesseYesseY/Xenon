@@ -66,6 +66,14 @@ class AccountManager {
         return undefined;
     }
     
+    getFromName(name) {
+        for (let i = 0; i < this.accounts.length; i++) {
+            if (this.accounts[i].username === name)
+                return this.accounts[i];
+        }
+        return undefined;
+    }
+    
     getFromId(account_id) {
         for (let i = 0; i < this.accounts.length; i++) {
             if (this.accounts[i].account_id === account_id)
