@@ -2,6 +2,20 @@ const net = require("net");
 const { XMLParser } = require("fast-xml-parser");
 const account_manager = require("./accounts/account_manager");
 
+function escapeXml(str) {
+    return str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot").replaceAll("'", "&apos;");    
+}
+
+function jidToAccountId(jid) {
+    jid = jid || "";
+    const atIdx = jid.indexOf("@");
+    if (atIdx === -1) {
+        return undefined;
+    }
+
+    return jid.substring(0, atIdx);
+}
+
 function xmppStartStream() {
     return '<?xml version="1.0"?><stream:stream from="prod.ol.epicgames.com" version="1.0" xmlns="jabber:client" xmlns:stream="http://etherx.jabber.org/streams">'
 }
@@ -66,6 +80,10 @@ class XmppClient {
     xmppPresenceOffline(from) {
         this.socket.write(`<presence from="${from}" type="unavailable"/>`);
     }
+
+    xmppPrivateMessage(from, body) {
+        this.socket.write(`<message from="${from}" to="${this.getJID()}" type="chat"><body>${escapeXml(body)}</body></message>`);
+    }
 }
 
 /**
@@ -116,6 +134,19 @@ function startXmppServer() {
                     }
                     friendXmppClient.xmppPresence(xmppClient.getJID(), xml["presence"]);
                 });
+            } else if (xmlTags.includes("message")) {
+                const message = xml["message"];
+                const messageType = message["@_type"];
+                if (messageType === "chat") {
+                    const toId = jidToAccountId(message["@_to"]);
+                    const xmppClient = xmpp_clients[toId];
+                    if (xmppClient === undefined) {
+                        console.log(`Failed to find xmppClient for ${toId}`);
+                        return;
+                    }
+
+                    xmppClient.xmppPrivateMessage(socket.xmppClient.getJID(), message["body"]);
+                }
             } else {
                 console.log(xmlStr);
             }
