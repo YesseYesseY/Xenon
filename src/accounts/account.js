@@ -14,6 +14,7 @@ class Account {
         this.account_id = "";
         this.profiles = {};
         this.friends = {};
+        this.blockList = [];
     }
 
     static fromJson(json) {

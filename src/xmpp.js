@@ -1,5 +1,6 @@
 const net = require("net");
 const { XMLParser } = require("fast-xml-parser");
+const account_manager = require("./accounts/account_manager");
 
 function xmppStartStream() {
     return '<?xml version="1.0"?><stream:stream from="prod.ol.epicgames.com" version="1.0" xmlns="jabber:client" xmlns:stream="http://etherx.jabber.org/streams">'
@@ -29,13 +30,41 @@ class XmppClient {
     /**
      * @param {net.Socket} socket 
      */
-    constructor(socket, accountId) {
+    constructor(socket, xml) {
         this.socket = socket;
-        this.accountId = accountId;
+
+        const query = xml["iq"]["query"];
+        this.accountId = query["username"];
+        this.account = account_manager.getFromId(this.accountId);
+
+        this.resource = query["resource"];
+        
+        console.log(`New XMPP Client "${this.account.username}"`);
     }
 
     xmppFriendAdded(friendData) {
         this.socket.write(xmppMessage("com.epicgames.friends.core.apiobjects.Friend", friendData));
+    }
+
+    xmppFriendRemoved(accountId, reason) {
+        this.socket.write(xmppMessage("com.epicgames.friends.core.apiobjects.FriendRemoval", {
+            "accountId": accountId,
+            "reason": reason // "REJECTED", "DELETED", "ABORTED", 
+        }));
+    }
+
+    getJID(domainPrefix) {
+        domainPrefix = domainPrefix || "";
+        return `${this.accountId}@${domainPrefix}prod.ol.epicgames.com/${this.resource}`;
+    }
+
+    xmppPresence(from, presenceData) {
+        const show = presenceData["show"] === undefined ? "" : `<show>${presenceData["show"]}</show>`;
+        this.socket.write(`<presence from="${from}">${show}<status>${presenceData["status"]}</status></presence>`);
+    }
+
+    xmppPresenceOffline(from) {
+        this.socket.write(`<presence from="${from}" type="unavailable"/>`);
     }
 }
 
@@ -68,9 +97,8 @@ function startXmppServer() {
                 const iqId = iq["@_id"];
                 
                 if (iqId === "_xmpp_auth1") {
-                    const accountId = iq["query"]["username"];
-                    console.log(`XMPP Auth from ${accountId}`);
-                    xmpp_clients[accountId] = new XmppClient(socket);
+                    socket.xmppClient = new XmppClient(socket, xml);;
+                    xmpp_clients[socket.xmppClient.accountId] = socket.xmppClient;
                     socket.write(xmppAuthSuccess())
                 } else if (iq["ping"] !== undefined) {
                     console.log("Ping!")
@@ -79,7 +107,15 @@ function startXmppServer() {
                     console.log(xmlStr);
                 }
             } else if (xmlTags.includes("presence")) {
-
+                const xmppClient = socket.xmppClient;
+                const friendIds = Object.keys(socket.xmppClient.account.friends);
+                friendIds.forEach(friendId => {
+                    const friendXmppClient = xmpp_clients[friendId];
+                    if (friendXmppClient === undefined) {
+                        return;
+                    }
+                    friendXmppClient.xmppPresence(xmppClient.getJID(), xml["presence"]);
+                });
             } else {
                 console.log(xmlStr);
             }
@@ -87,10 +123,21 @@ function startXmppServer() {
 
         socket.on("close", () => {
             console.log("Client Disconnected!");
+
+            const xmppClient = socket.xmppClient;
+            delete xmppClient[xmppClient];
+
+            const friendIds = Object.keys(socket.xmppClient.account.friends);
+            friendIds.forEach(friendId => {
+                const friendXmppClient = xmpp_clients[friendId];
+                if (friendXmppClient === undefined) {
+                    return;
+                }
+                friendXmppClient.xmppPresenceOffline(xmppClient.getJID());
+            });
         });
 
-        socket.on("error", () => {
-        })
+        socket.on("error", () => {});
     })
 
     server.listen(5222, "127.0.0.1", () => {
