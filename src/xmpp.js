@@ -32,8 +32,9 @@ function xmppPong() {
     return '<iq type="result"><ping xmlns="urn:xmpp:ping"/></iq>'; // Ping in the center of iq so it skips to PingStrophe
 }
 
-function xmppMessage(type, payload) {
-    return `<message from="xmpp-admin@prod.ol.epicgames.com"><body>${JSON.stringify({
+function xmppMessage(type, payload, from) {
+    from = from || "xmpp-admin@prod.ol.epicgames.com";
+    return `<message from="${from}"><body>${JSON.stringify({
         "type": type,
         "payload": payload,
         "timestamp": new Date().toISOString()
@@ -52,7 +53,7 @@ class XmppClient {
         this.account = account_manager.getFromId(this.accountId);
 
         this.resource = query["resource"];
-        
+
         console.log(`New XMPP Client "${this.account.username}"`);
     }
 
@@ -135,18 +136,30 @@ function startXmppServer() {
                     friendXmppClient.xmppPresence(xmppClient.getJID(), xml["presence"]);
                 });
             } else if (xmlTags.includes("message")) {
-                const message = xml["message"];
-                const messageType = message["@_type"];
-                if (messageType === "chat") {
-                    const toId = jidToAccountId(message["@_to"]);
-                    const xmppClient = xmpp_clients[toId];
-                    if (xmppClient === undefined) {
-                        console.log(`Failed to find xmppClient for ${toId}`);
-                        return;
-                    }
+                const messages = Array.isArray(xml["message"]) ? xml["message"] : [xml["message"]];
+                messages.forEach(message => {
+                    const messageType = message["@_type"];
 
-                    xmppClient.xmppPrivateMessage(socket.xmppClient.getJID(), message["body"]);
-                }
+                    const myJid = socket.xmppClient.getJID();
+                    const toId = jidToAccountId(message["@_to"]);
+                    const toXmppClient = xmpp_clients[toId];
+                    if (messageType === "chat") {
+                        if (toXmppClient !== undefined) {
+                            toXmppClient.xmppPrivateMessage(myJid, message["body"]);
+                        }
+                    } else {
+                        const body = message["body"];
+                        try {
+                            const bodyJson = JSON.parse(body);
+                            const type = bodyJson.type;
+
+                            toXmppClient.socket.write(xmppMessage(type, bodyJson.payload, myJid));
+                        } catch (error) {
+                            console.log(error);
+                            console.log(xml);
+                        }
+                    }
+                })
             } else {
                 console.log(xmlStr);
             }
